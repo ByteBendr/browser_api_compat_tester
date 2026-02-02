@@ -124,7 +124,6 @@
             margin: 0 auto;
         }
 
-        /* Browser Info Card */
         .browser-info {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
@@ -608,12 +607,10 @@
             }
         }
 
-        /* Virtual Scrolling Performance */
         .api-table tbody {
             will-change: transform;
         }
 
-        /* Reduced motion */
         @media (prefers-reduced-motion: reduce) {
             *,
             *::before,
@@ -833,7 +830,7 @@
             'beforeinstallprompt': 'Event fired before the browser shows the PWA installation prompt.'
         };
 
-        // Browser Detection (optimized)
+        // Browser Detection
         function detectBrowser() {
             const ua = navigator.userAgent;
             let browser = 'Unknown', version = 'Unknown', engine = 'Unknown';
@@ -863,7 +860,7 @@
             return { browser, version, engine, platform: navigator.platform || 'Unknown' };
         }
 
-        // API Tests (optimized array)
+        // API Tests
         const browserAPIs = [
             { name: 'localStorage', check: () => 'localStorage' in window, category: 'Storage' },
             { name: 'sessionStorage', check: () => 'sessionStorage' in window, category: 'Storage' },
@@ -987,7 +984,7 @@
         let currentFilter = 'all';
         let searchQuery = '';
 
-        // Render browser info (immediate)
+        // Render browser info
         function renderBrowserInfo() {
             const info = detectBrowser();
             const grid = document.getElementById('browserInfo');
@@ -1010,7 +1007,6 @@
                 </div>
             `;
             
-            // Add user agent as a separate full-width card
             const uaCard = document.getElementById('userAgentCard');
             uaCard.innerHTML = `
                 <div class="info-label">User Agent</div>
@@ -1018,9 +1014,7 @@
             `;
         }
 
-        // Test APIs (optimized)
         function testAPIs() {
-            // Test all APIs synchronously (faster)
             apiResults = browserAPIs.map(api => {
                 let supported = false;
                 try {
@@ -1035,7 +1029,6 @@
             renderAPIList();
         }
 
-        // Update stats
         function updateStats() {
             const total = apiResults.length;
             const supported = apiResults.filter(api => api.supported).length;
@@ -1048,7 +1041,7 @@
             document.getElementById('supportPercentage').textContent = percentage + '%';
         }
 
-        // Render API list (optimized with DocumentFragment)
+        // Render API list
         function renderAPIList() {
             const container = document.getElementById('apiList');
             
@@ -1069,7 +1062,6 @@
                 return;
             }
 
-            // Build table more efficiently
             const rows = filteredResults.map(api => {
                 const desc = apiDescriptions[api.name];
                 const tooltip = desc ? `
@@ -1136,7 +1128,7 @@
             });
         });
 
-        // Initialize immediately (no artificial delays)
+        // Initialize immediately
         renderBrowserInfo();
         testAPIs();
     </script>
