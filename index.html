@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browser API Compatibility Tester</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a1f2e;
+            --bg-card: #1e2433;
+            --bg-elevated: #262d3e;
+            --border-subtle: #2d3548;
+            --border-medium: #3d4558;
+            --text-primary: #e5e7eb;
+            --text-secondary: #9ca3af;
+            --text-tertiary: #6b7280;
+            --accent-primary: #6366f1;
+            --accent-light: #1e293b;
+            --accent-hover: #818cf8;
+            --status-success-bg: #14532d;
+            --status-success-text: #86efac;
+            --status-success-border: #166534;
+            --status-success-dot: #4ade80;
+            --status-error-bg: #7f1d1d;
+            --status-error-text: #fca5a5;
+            --status-error-border: #991b1b;
+            --status-error-dot: #f87171;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 2.5rem 2.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+            background: rgba(30, 36, 51, 0.95);
+            transition: all 0.2s ease;
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .header-content h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+            margin-bottom: 0.25rem;
+            background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-content p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .header-badge i {
+            color: var(--accent-primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem 2.5rem;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Browser Info Card */
+        .browser-info {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .browser-info h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.25rem;
+            letter-spacing: -0.015em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .browser-info h2 i {
+            color: var(--accent-primary);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-item {
+            padding: 1.125rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            transition: all 0.2s ease;
+        }
+
+        .info-item:hover {
+            border-color: var(--border-medium);
+            transform: translateY(-1px);
+        }
+
+        .info-item-full {
+            padding: 1.125rem;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            transition: all 0.2s ease;
+        }
+
+        .info-item-full:hover {
+            border-color: var(--border-medium);
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-value {
+            font-size: 0.9375rem;
+            color: var(--text-primary);
+            word-break: break-word;
+            font-weight: 500;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary) 0%, var(--accent-hover) 100%);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-medium);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.025em;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Controls */
+        .controls {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-wrapper {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+            pointer-events: none;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            border: 1px solid var(--border-medium);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: var(--bg-card);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        .search-box::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--bg-secondary);
+            padding: 0.25rem;
+            border-radius: 8px;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .filter-btn:hover {
+            background: var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        /* API Table */
+        .api-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .api-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .api-table thead {
+            background: var(--bg-secondary);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .api-table th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .api-table td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .api-table tbody tr {
+            transition: background 0.15s ease;
+        }
+
+        .api-table tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .api-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .api-name-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .api-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .api-category {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.625rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+        }
+
+        .status-supported {
+            background: var(--status-success-bg);
+            color: var(--status-success-text);
+            border: 1px solid var(--status-success-border);
+        }
+
+        .status-not-supported {
+            background: var(--status-error-bg);
+            color: var(--status-error-text);
+            border: 1px solid var(--status-error-border);
+        }
+
+        .status-check {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-supported .status-dot {
+            background: var(--status-success-dot);
+        }
+
+        .status-not-supported .status-dot {
+            background: var(--status-error-dot);
+        }
+
+        /* Loading States */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--border-subtle) 50%, var(--bg-secondary) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s ease-in-out infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-text {
+            height: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .skeleton-value {
+            height: 0.875rem;
+            width: 60%;
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Tooltip */
+        .tooltip-trigger {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+
+        .tooltip {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-medium);
+            padding: 0.75rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            min-width: 280px;
+            max-width: 360px;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-4px);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tooltip-trigger:hover .tooltip {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* Tooltip arrow */
+        .tooltip::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 1rem;
+            border: 6px solid transparent;
+            border-bottom-color: var(--border-medium);
+        }
+
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: calc(1rem + 1px);
+            border: 5px solid transparent;
+            border-bottom-color: var(--bg-elevated);
+        }
+
+        .tooltip-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.375rem;
+        }
+
+        .tooltip-description {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1.5rem 1.25rem;
+            }
+
+            .header-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .main-content {
+                padding: 1.5rem 1.25rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-wrapper {
+                width: 100%;
+            }
+
+            .filter-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .api-table th,
+            .api-table td {
+                padding: 0.75rem;
+            }
+
+            .api-name-cell {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .tooltip {
+                left: 50%;
+                transform: translateX(-50%) translateY(-4px);
+                min-width: 240px;
+            }
+
+            .tooltip-trigger:hover .tooltip {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        /* Virtual Scrolling Performance */
+        .api-table tbody {
+            will-change: transform;
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-inner">
+            <div class="header-content">
+                <h1>Browser API Compatibility</h1>
+                <p>Comprehensive testing of modern web APIs</p>
+            </div>
+            <div class="header-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>Live Testing</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main-content">
+            <!-- Browser Info -->
+            <div class="browser-info">
+                <h2><i class="fas fa-browser"></i> Browser Information</h2>
+                <div class="info-grid" id="browserInfo">
+                    <div class="info-item">
+                        <div class="info-label">Browser</div>
+                        <div class="info-value"><div class="skeleton skeleton-text"></div></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Version</div>
+                        <div class="info-value"><div class="skeleton skeleton-text"></div></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Engine</div>
+                        <div class="info-value"><div class="skeleton skeleton-text"></div></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Platform</div>
+                        <div class="info-value"><div class="skeleton skeleton-text"></div></div>
+                    </div>
+                </div>
+                <div class="info-item-full" id="userAgentCard">
+                    <div class="info-label">User Agent</div>
+                    <div class="info-value"><div class="skeleton skeleton-text"></div></div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalApis">-</div>
+                    <div class="stat-label">Total APIs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="supportedApis">-</div>
+                    <div class="stat-label">Supported</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="unsupportedApis">-</div>
+                    <div class="stat-label">Not Supported</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="supportPercentage">-</div>
+                    <div class="stat-label">Support Rate</div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <div class="search-wrapper">
+                    <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="8" cy="8" r="6"></circle>
+                        <path d="m13 13 3 3"></path>
+                    </svg>
+                    <input type="text" class="search-box" id="searchBox" placeholder="Search APIs or categories...">
+                </div>
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="supported">Supported</button>
+                    <button class="filter-btn" data-filter="unsupported">Unsupported</button>
+                </div>
+            </div>
+
+            <!-- API List -->
+            <div class="api-container">
+                <div id="apiList">
+                    <div class="loading-message">Loading API tests...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Descriptions (complete set for tooltips)
+        const apiDescriptions = {
+            'localStorage': 'Provides synchronous key-value storage that persists across browser sessions.',
+            'sessionStorage': 'Similar to localStorage but data is cleared when the page session ends.',
+            'IndexedDB': 'A low-level API for client-side storage of significant amounts of structured data.',
+            'Cache API': 'Enables storing and retrieving network requests for offline functionality.',
+            'Cookie Store API': 'Modern async API for reading and writing cookies.',
+            'Storage Manager API': 'Provides storage quota estimation and persistence request capabilities.',
+            'Persistent Storage': 'Allows requesting persistent storage that won\'t be cleared automatically.',
+            'Storage Access API': 'Allows cross-site cookie access in certain contexts for embedded content.',
+            'Media Devices': 'Provides access to connected media input devices like cameras and microphones.',
+            'Media Recorder': 'Provides functionality to record MediaStreams for audio and video.',
+            'Web Audio API': 'Powerful system for controlling audio on the web, including synthesis and processing.',
+            'WebRTC': 'Enables real-time communication capabilities for peer-to-peer connections.',
+            'Screen Capture API': 'Enables capturing the contents of a screen or window for sharing.',
+            'Picture-in-Picture': 'Allows videos to be watched in a floating window while multitasking.',
+            'Media Session API': 'Provides a way to customize media notifications and handle media keys.',
+            'Media Capabilities API': 'Provides information about decoding and encoding capabilities of the device.',
+            'Encrypted Media Extensions': 'Enables playback of protected content with support for various DRM systems.',
+            'Media Source Extensions': 'Allows JavaScript to generate media streams for playback, enabling adaptive streaming.',
+            'Web MIDI API': 'Provides access to MIDI devices for music applications.',
+            'WebGL': 'JavaScript API for rendering interactive 2D and 3D graphics without plugins.',
+            'WebGL2': 'Advanced version of WebGL with more features and better performance.',
+            'WebGPU': 'Modern API for accessing GPU capabilities for rendering and computation.',
+            'Canvas API': 'Provides means for drawing graphics via JavaScript and HTML canvas element.',
+            'OffscreenCanvas': 'Allows canvas rendering operations to occur in a worker thread for better performance.',
+            'Fetch API': 'Modern interface for fetching resources across the network, replacing XMLHttpRequest.',
+            'WebSocket': 'Provides full-duplex communication channels over a single TCP connection.',
+            'Server-Sent Events': 'Allows server to push data to the client over HTTP in real-time.',
+            'Beacon API': 'Sends small amounts of data to a server without waiting for a response.',
+            'Network Information API': 'Provides information about the system\'s connection type and quality.',
+            'Online/Offline Events': 'Detects when the browser goes online or offline.',
+            'Web Workers': 'Allows running scripts in background threads separate from the main page.',
+            'Shared Workers': 'Workers accessible from multiple browsing contexts like windows or iframes.',
+            'Service Worker': 'Acts as a proxy between web applications and the network, enabling offline experiences.',
+            'Worklets': 'Lightweight workers for low-latency, high-performance work in rendering pipeline.',
+            'Notifications API': 'Displays system notifications to the user outside the browser window.',
+            'Push API': 'Enables receiving push messages from a server even when the app is not active.',
+            'Broadcast Channel API': 'Allows communication between different browsing contexts on the same origin.',
+            'Channel Messaging API': 'Allows two separate scripts to communicate directly.',
+            'Geolocation API': 'Allows web applications to access the user\'s geographical location.',
+            'Device Orientation': 'Provides access to device orientation data from gyroscope and magnetometer.',
+            'Device Motion': 'Provides access to device acceleration data from accelerometer.',
+            'Ambient Light Sensor': 'Provides readings from the device\'s ambient light sensor.',
+            'Proximity Sensor': 'Detects proximity of an object to the device.',
+            'Magnetometer': 'Provides access to the device\'s magnetometer for compass functionality.',
+            'Accelerometer': 'Provides access to the device\'s accelerometer for motion detection.',
+            'Gyroscope': 'Provides access to the device\'s gyroscope sensor for rotation detection.',
+            'File API': 'Allows web applications to read file contents from the user\'s device.',
+            'File System Access API': 'Allows reading and writing files on the user\'s local file system.',
+            'Drag and Drop API': 'Enables dragging and dropping elements within and between applications.',
+            'Clipboard API': 'Provides access to read and write clipboard contents asynchronously.',
+            'Async Clipboard API': 'Modern async API for clipboard operations with better security.',
+            'Payment Request API': 'Provides a consistent user experience for online payments.',
+            'Credential Management API': 'Enables storing and retrieving user credentials like passwords.',
+            'Web Authentication API': 'Provides strong authentication using public key cryptography (WebAuthn/FIDO2).',
+            'Performance API': 'Provides access to performance-related information for the current page.',
+            'Performance Observer': 'Observes performance measurement events and notifies of new entries.',
+            'Resource Timing API': 'Provides timing information for resource loading like images and scripts.',
+            'Navigation Timing API': 'Provides timing information for navigation and page load events.',
+            'User Timing API': 'Allows creating custom performance marks and measures.',
+            'Long Tasks API': 'Detects long-running tasks that block the main thread.',
+            'Element Timing API': 'Provides timing information for specific elements rendering.',
+            'Compute Pressure API': 'Provides information about system compute pressure and thermal state.',
+            'Fullscreen API': 'Provides an easy way to present content in fullscreen mode.',
+            'Screen Orientation API': 'Provides information about screen orientation and allows locking it.',
+            'Visual Viewport API': 'Provides access to visual viewport information for better mobile experiences.',
+            'Resize Observer': 'Reports changes to the dimensions of an element\'s content or border box.',
+            'Intersection Observer': 'Asynchronously observes changes in intersection of elements with viewport.',
+            'Mutation Observer': 'Provides ability to watch for changes in the DOM tree.',
+            'Web Crypto API': 'Provides cryptographic operations in web applications like hashing and encryption.',
+            'SubtleCrypto': 'Provides low-level cryptographic functions for encryption, decryption, and signing.',
+            'Content Security Policy': 'Helps detect and mitigate certain types of attacks like XSS.',
+            'Web Speech API': 'Enables voice recognition for speech-to-text conversion.',
+            'Speech Synthesis': 'Provides text-to-speech output capabilities.',
+            'Pointer Events': 'Unified input model for mouse, touch, and pen input.',
+            'Touch Events': 'Provides support for touch-based user interaction on touchscreens.',
+            'Gamepad API': 'Provides access to gamepad and controller inputs for games.',
+            'Keyboard API': 'Provides access to keyboard layout information.',
+            'Virtual Keyboard API': 'Provides control over the virtual keyboard on mobile devices.',
+            'requestIdleCallback': 'Queues a function to be called during browser idle periods.',
+            'Background Tasks API': 'Same as requestIdleCallback for scheduling low-priority work.',
+            'Background Sync API': 'Allows deferring actions until user has stable connectivity.',
+            'Periodic Background Sync': 'Allows periodic background synchronization at regular intervals.',
+            'History API': 'Provides manipulation of the browser session history.',
+            'Custom Elements': 'Allows creating custom HTML elements with their own functionality.',
+            'Shadow DOM': 'Enables encapsulation of DOM and styles for web components.',
+            'HTML Templates': 'Defines HTML fragments that can be cloned and inserted into the document.',
+            'HTML Imports': 'Allows importing HTML documents into other HTML documents.',
+            'WebAssembly': 'Binary instruction format for a stack-based virtual machine, enabling high performance.',
+            'Permissions API': 'Provides a way to query the status of API permissions.',
+            'Page Visibility API': 'Lets you know when a page is visible or in focus.',
+            'Navigation API': 'Modern replacement for the History API with better developer experience.',
+            'Bluetooth API': 'Allows communication with Bluetooth Low Energy devices.',
+            'USB API': 'Provides access to USB devices from web applications.',
+            'Serial API': 'Provides access to serial ports for communication with peripherals.',
+            'HID API': 'Provides access to Human Interface Devices like keyboards and gamepads.',
+            'NFC API': 'Enables Near Field Communication for reading NFC tags.',
+            'Wake Lock API': 'Prevents the device from dimming or locking the screen.',
+            'Screen Wake Lock': 'Keeps the screen awake to prevent it from dimming or locking.',
+            'Idle Detection API': 'Detects when the user is idle (not interacting with the device).',
+            'Contact Picker API': 'Allows users to select contacts from their contact list to share with the app.',
+            'Shape Detection API': 'Detects shapes like faces and barcodes in images.',
+            'WebXR Device API': 'Enables creating immersive virtual reality and augmented reality experiences.',
+            'Web Share API': 'Allows sharing text, links, and files to other apps.',
+            'Web Share Target API': 'Allows websites to receive shared content from other apps.',
+            'Badging API': 'Allows setting a badge on the application icon.',
+            'Eye Dropper API': 'Allows picking colors from anywhere on the screen.',
+            'Window Controls Overlay': 'Allows customizing the title bar area in PWAs.',
+            'Font Access API': 'Provides access to locally installed fonts for design applications.',
+            'Local Font Access': 'Allows enumeration and access to local fonts installed on the system.',
+            'Encoding API': 'Provides text encoding and decoding functionality for various character sets.',
+            'Compression Streams API': 'Provides compression and decompression of streams using gzip or deflate.',
+            'URL Pattern API': 'Provides a way to match URLs against patterns for routing.',
+            'Launch Handler API': 'Handles how a Progressive Web App is launched.',
+            'Manifest API': 'Enables progressive web app functionality through manifest file.',
+            'beforeinstallprompt': 'Event fired before the browser shows the PWA installation prompt.'
+        };
+
+        // Browser Detection (optimized)
+        function detectBrowser() {
+            const ua = navigator.userAgent;
+            let browser = 'Unknown', version = 'Unknown', engine = 'Unknown';
+
+            if (ua.includes('Firefox')) {
+                browser = 'Mozilla Firefox';
+                version = ua.match(/Firefox\/([0-9.]+)/)?.[1] || 'Unknown';
+                engine = 'Gecko';
+            } else if (ua.includes('Edg')) {
+                browser = 'Microsoft Edge';
+                version = ua.match(/Edg\/([0-9.]+)/)?.[1] || 'Unknown';
+                engine = 'Blink';
+            } else if (ua.includes('Chrome') && !ua.includes('Edg')) {
+                browser = 'Google Chrome';
+                version = ua.match(/Chrome\/([0-9.]+)/)?.[1] || 'Unknown';
+                engine = 'Blink';
+            } else if (ua.includes('Safari') && !ua.includes('Chrome')) {
+                browser = 'Apple Safari';
+                version = ua.match(/Version\/([0-9.]+)/)?.[1] || 'Unknown';
+                engine = 'WebKit';
+            } else if (ua.includes('Opera') || ua.includes('OPR')) {
+                browser = 'Opera';
+                version = ua.match(/(?:Opera|OPR)\/([0-9.]+)/)?.[1] || 'Unknown';
+                engine = 'Blink';
+            }
+
+            return { browser, version, engine, platform: navigator.platform || 'Unknown' };
+        }
+
+        // API Tests (optimized array)
+        const browserAPIs = [
+            { name: 'localStorage', check: () => 'localStorage' in window, category: 'Storage' },
+            { name: 'sessionStorage', check: () => 'sessionStorage' in window, category: 'Storage' },
+            { name: 'IndexedDB', check: () => 'indexedDB' in window, category: 'Storage' },
+            { name: 'Cache API', check: () => 'caches' in window, category: 'Storage' },
+            { name: 'Cookie Store API', check: () => 'cookieStore' in window, category: 'Storage' },
+            { name: 'Storage Manager API', check: () => 'storage' in navigator && 'estimate' in navigator.storage, category: 'Storage' },
+            { name: 'Persistent Storage', check: () => 'storage' in navigator && 'persist' in navigator.storage, category: 'Storage' },
+            { name: 'Storage Access API', check: () => document.hasStorageAccess !== undefined, category: 'Storage' },
+            { name: 'Media Devices', check: () => 'mediaDevices' in navigator && 'getUserMedia' in navigator.mediaDevices, category: 'Media' },
+            { name: 'Media Recorder', check: () => 'MediaRecorder' in window, category: 'Media' },
+            { name: 'Web Audio API', check: () => 'AudioContext' in window || 'webkitAudioContext' in window, category: 'Media' },
+            { name: 'WebRTC', check: () => 'RTCPeerConnection' in window, category: 'Media' },
+            { name: 'Screen Capture API', check: () => navigator.mediaDevices && 'getDisplayMedia' in navigator.mediaDevices, category: 'Media' },
+            { name: 'Picture-in-Picture', check: () => 'pictureInPictureEnabled' in document, category: 'Media' },
+            { name: 'Media Session API', check: () => 'mediaSession' in navigator, category: 'Media' },
+            { name: 'Media Capabilities API', check: () => 'mediaCapabilities' in navigator, category: 'Media' },
+            { name: 'Encrypted Media Extensions', check: () => 'requestMediaKeySystemAccess' in navigator, category: 'Media' },
+            { name: 'Media Source Extensions', check: () => 'MediaSource' in window, category: 'Media' },
+            { name: 'Web MIDI API', check: () => 'requestMIDIAccess' in navigator, category: 'Media' },
+            { name: 'WebGL', check: () => !!document.createElement('canvas').getContext('webgl'), category: 'Graphics' },
+            { name: 'WebGL2', check: () => !!document.createElement('canvas').getContext('webgl2'), category: 'Graphics' },
+            { name: 'WebGPU', check: () => 'gpu' in navigator, category: 'Graphics' },
+            { name: 'Canvas API', check: () => !!document.createElement('canvas').getContext?.('2d'), category: 'Graphics' },
+            { name: 'OffscreenCanvas', check: () => 'OffscreenCanvas' in window, category: 'Graphics' },
+            { name: 'Fetch API', check: () => 'fetch' in window, category: 'Network' },
+            { name: 'WebSocket', check: () => 'WebSocket' in window, category: 'Network' },
+            { name: 'Server-Sent Events', check: () => 'EventSource' in window, category: 'Network' },
+            { name: 'Beacon API', check: () => 'sendBeacon' in navigator, category: 'Network' },
+            { name: 'Network Information API', check: () => 'connection' in navigator, category: 'Network' },
+            { name: 'Online/Offline Events', check: () => 'onLine' in navigator, category: 'Network' },
+            { name: 'Web Workers', check: () => 'Worker' in window, category: 'Workers' },
+            { name: 'Shared Workers', check: () => 'SharedWorker' in window, category: 'Workers' },
+            { name: 'Service Worker', check: () => 'serviceWorker' in navigator, category: 'Workers' },
+            { name: 'Worklets', check: () => 'Worklet' in window, category: 'Workers' },
+            { name: 'Notifications API', check: () => 'Notification' in window, category: 'Notifications' },
+            { name: 'Push API', check: () => 'PushManager' in window, category: 'Notifications' },
+            { name: 'Broadcast Channel API', check: () => 'BroadcastChannel' in window, category: 'Communication' },
+            { name: 'Channel Messaging API', check: () => 'MessageChannel' in window, category: 'Communication' },
+            { name: 'Geolocation API', check: () => 'geolocation' in navigator, category: 'Location' },
+            { name: 'Device Orientation', check: () => 'DeviceOrientationEvent' in window, category: 'Sensors' },
+            { name: 'Device Motion', check: () => 'DeviceMotionEvent' in window, category: 'Sensors' },
+            { name: 'Ambient Light Sensor', check: () => 'AmbientLightSensor' in window, category: 'Sensors' },
+            { name: 'Proximity Sensor', check: () => 'ProximitySensor' in window, category: 'Sensors' },
+            { name: 'Magnetometer', check: () => 'Magnetometer' in window, category: 'Sensors' },
+            { name: 'Accelerometer', check: () => 'Accelerometer' in window, category: 'Sensors' },
+            { name: 'Gyroscope', check: () => 'Gyroscope' in window, category: 'Sensors' },
+            { name: 'File API', check: () => 'File' in window && 'FileReader' in window, category: 'Files' },
+            { name: 'File System Access API', check: () => 'showOpenFilePicker' in window, category: 'Files' },
+            { name: 'Drag and Drop API', check: () => 'ondragstart' in document.createElement('div'), category: 'Input' },
+            { name: 'Clipboard API', check: () => 'clipboard' in navigator, category: 'Clipboard' },
+            { name: 'Async Clipboard API', check: () => navigator.clipboard && 'writeText' in navigator.clipboard, category: 'Clipboard' },
+            { name: 'Payment Request API', check: () => 'PaymentRequest' in window, category: 'Payment' },
+            { name: 'Credential Management API', check: () => 'credentials' in navigator, category: 'Auth' },
+            { name: 'Web Authentication API', check: () => 'credentials' in navigator && 'PublicKeyCredential' in window, category: 'Auth' },
+            { name: 'Performance API', check: () => 'performance' in window, category: 'Performance' },
+            { name: 'Performance Observer', check: () => 'PerformanceObserver' in window, category: 'Performance' },
+            { name: 'Resource Timing API', check: () => 'PerformanceResourceTiming' in window, category: 'Performance' },
+            { name: 'Navigation Timing API', check: () => 'PerformanceNavigationTiming' in window, category: 'Performance' },
+            { name: 'User Timing API', check: () => performance && 'mark' in performance, category: 'Performance' },
+            { name: 'Long Tasks API', check: () => 'PerformanceLongTaskTiming' in window, category: 'Performance' },
+            { name: 'Element Timing API', check: () => 'PerformanceElementTiming' in window, category: 'Performance' },
+            { name: 'Compute Pressure API', check: () => 'ComputePressureObserver' in window, category: 'Performance' },
+            { name: 'Fullscreen API', check: () => 'requestFullscreen' in document.documentElement, category: 'Visual' },
+            { name: 'Screen Orientation API', check: () => 'orientation' in screen, category: 'Visual' },
+            { name: 'Visual Viewport API', check: () => 'visualViewport' in window, category: 'Visual' },
+            { name: 'Resize Observer', check: () => 'ResizeObserver' in window, category: 'Visual' },
+            { name: 'Intersection Observer', check: () => 'IntersectionObserver' in window, category: 'Visual' },
+            { name: 'Mutation Observer', check: () => 'MutationObserver' in window, category: 'Visual' },
+            { name: 'Web Crypto API', check: () => 'crypto' in window && 'subtle' in window.crypto, category: 'Security' },
+            { name: 'SubtleCrypto', check: () => window.crypto && 'subtle' in window.crypto, category: 'Security' },
+            { name: 'Content Security Policy', check: () => 'SecurityPolicyViolationEvent' in window, category: 'Security' },
+            { name: 'Web Speech API', check: () => 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window, category: 'Speech' },
+            { name: 'Speech Synthesis', check: () => 'speechSynthesis' in window, category: 'Speech' },
+            { name: 'Pointer Events', check: () => 'PointerEvent' in window, category: 'Input' },
+            { name: 'Touch Events', check: () => 'ontouchstart' in window, category: 'Input' },
+            { name: 'Gamepad API', check: () => 'getGamepads' in navigator, category: 'Input' },
+            { name: 'Keyboard API', check: () => 'keyboard' in navigator, category: 'Input' },
+            { name: 'Virtual Keyboard API', check: () => 'virtualKeyboard' in navigator, category: 'Input' },
+            { name: 'requestIdleCallback', check: () => 'requestIdleCallback' in window, category: 'Scheduling' },
+            { name: 'Background Tasks API', check: () => 'requestIdleCallback' in window, category: 'Scheduling' },
+            { name: 'Background Sync API', check: () => 'sync' in (navigator.serviceWorker?.ready || {}), category: 'Background' },
+            { name: 'Periodic Background Sync', check: () => 'periodicSync' in (navigator.serviceWorker?.ready || {}), category: 'Background' },
+            { name: 'History API', check: () => 'history' in window && 'pushState' in window.history, category: 'DOM' },
+            { name: 'Custom Elements', check: () => 'customElements' in window, category: 'DOM' },
+            { name: 'Shadow DOM', check: () => 'attachShadow' in document.createElement('div'), category: 'DOM' },
+            { name: 'HTML Templates', check: () => 'content' in document.createElement('template'), category: 'DOM' },
+            { name: 'HTML Imports', check: () => 'import' in document.createElement('link'), category: 'DOM' },
+            { name: 'WebAssembly', check: () => 'WebAssembly' in window, category: 'Compute' },
+            { name: 'Permissions API', check: () => 'permissions' in navigator, category: 'Permissions' },
+            { name: 'Page Visibility API', check: () => 'visibilityState' in document, category: 'Page' },
+            { name: 'Navigation API', check: () => 'navigation' in window, category: 'Navigation' },
+            { name: 'Bluetooth API', check: () => 'bluetooth' in navigator, category: 'Device' },
+            { name: 'USB API', check: () => 'usb' in navigator, category: 'Device' },
+            { name: 'Serial API', check: () => 'serial' in navigator, category: 'Device' },
+            { name: 'HID API', check: () => 'hid' in navigator, category: 'Device' },
+            { name: 'NFC API', check: () => 'NDEFReader' in window, category: 'Device' },
+            { name: 'Wake Lock API', check: () => 'wakeLock' in navigator, category: 'Device' },
+            { name: 'Screen Wake Lock', check: () => 'wakeLock' in navigator, category: 'Device' },
+            { name: 'Idle Detection API', check: () => 'IdleDetector' in window, category: 'Device' },
+            { name: 'Contact Picker API', check: () => 'contacts' in navigator, category: 'Device' },
+            { name: 'Shape Detection API', check: () => 'FaceDetector' in window || 'BarcodeDetector' in window, category: 'AI' },
+            { name: 'WebXR Device API', check: () => 'xr' in navigator, category: 'XR' },
+            { name: 'Web Share API', check: () => 'share' in navigator, category: 'Sharing' },
+            { name: 'Web Share Target API', check: () => 'shareTarget' in navigator, category: 'Sharing' },
+            { name: 'Badging API', check: () => 'setAppBadge' in navigator, category: 'UI' },
+            { name: 'Eye Dropper API', check: () => 'EyeDropper' in window, category: 'UI' },
+            { name: 'Window Controls Overlay', check: () => 'windowControlsOverlay' in navigator, category: 'UI' },
+            { name: 'Font Access API', check: () => 'queryLocalFonts' in window, category: 'Fonts' },
+            { name: 'Local Font Access', check: () => 'queryLocalFonts' in window, category: 'Fonts' },
+            { name: 'Encoding API', check: () => 'TextEncoder' in window, category: 'Text' },
+            { name: 'Compression Streams API', check: () => 'CompressionStream' in window, category: 'Data' },
+            { name: 'URL Pattern API', check: () => 'URLPattern' in window, category: 'URL' },
+            { name: 'Launch Handler API', check: () => 'launchQueue' in window, category: 'PWA' },
+            { name: 'Manifest API', check: () => 'onappinstalled' in window, category: 'PWA' },
+            { name: 'beforeinstallprompt', check: () => 'onbeforeinstallprompt' in window, category: 'PWA' },
+        ].sort((a, b) => a.name.localeCompare(b.name));
+
+        // State
+        let apiResults = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // Render browser info (immediate)
+        function renderBrowserInfo() {
+            const info = detectBrowser();
+            const grid = document.getElementById('browserInfo');
+            grid.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">Browser</div>
+                    <div class="info-value">${info.browser}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Version</div>
+                    <div class="info-value">${info.version}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Engine</div>
+                    <div class="info-value">${info.engine}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Platform</div>
+                    <div class="info-value">${info.platform}</div>
+                </div>
+            `;
+            
+            // Add user agent as a separate full-width card
+            const uaCard = document.getElementById('userAgentCard');
+            uaCard.innerHTML = `
+                <div class="info-label">User Agent</div>
+                <div class="info-value" style="word-break: break-all;">${navigator.userAgent}</div>
+            `;
+        }
+
+        // Test APIs (optimized)
+        function testAPIs() {
+            // Test all APIs synchronously (faster)
+            apiResults = browserAPIs.map(api => {
+                let supported = false;
+                try {
+                    supported = api.check();
+                } catch {
+                    supported = false;
+                }
+                return { ...api, supported };
+            });
+
+            updateStats();
+            renderAPIList();
+        }
+
+        // Update stats
+        function updateStats() {
+            const total = apiResults.length;
+            const supported = apiResults.filter(api => api.supported).length;
+            const unsupported = total - supported;
+            const percentage = Math.round((supported / total) * 100);
+
+            document.getElementById('totalApis').textContent = total;
+            document.getElementById('supportedApis').textContent = supported;
+            document.getElementById('unsupportedApis').textContent = unsupported;
+            document.getElementById('supportPercentage').textContent = percentage + '%';
+        }
+
+        // Render API list (optimized with DocumentFragment)
+        function renderAPIList() {
+            const container = document.getElementById('apiList');
+            
+            const filteredResults = apiResults.filter(api => {
+                const matchesFilter = currentFilter === 'all' || 
+                    (currentFilter === 'supported' && api.supported) ||
+                    (currentFilter === 'unsupported' && !api.supported);
+                
+                const matchesSearch = !searchQuery || 
+                    api.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    api.category.toLowerCase().includes(searchQuery.toLowerCase());
+                
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filteredResults.length === 0) {
+                container.innerHTML = '<div class="no-results">No APIs found matching your criteria.</div>';
+                return;
+            }
+
+            // Build table more efficiently
+            const rows = filteredResults.map(api => {
+                const desc = apiDescriptions[api.name];
+                const tooltip = desc ? `
+                    <div class="tooltip">
+                        <div class="tooltip-title">${api.name}</div>
+                        <div class="tooltip-description">${desc}</div>
+                    </div>
+                ` : '';
+
+                const statusIcon = api.supported 
+                    ? '<i class="fas fa-check-circle status-check"></i>' 
+                    : '<i class="fas fa-times-circle status-check"></i>';
+
+                return `
+                    <tr>
+                        <td>
+                            <div class="api-name-cell">
+                                <span class="${desc ? 'tooltip-trigger' : ''}">
+                                    <span class="api-name">${api.name}</span>
+                                    ${tooltip}
+                                </span>
+                                <span class="api-category">${api.category}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="status-badge ${api.supported ? 'status-supported' : 'status-not-supported'}">
+                                ${statusIcon}
+                                ${api.supported ? 'Supported' : 'Not Supported'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <table class="api-table">
+                    <thead>
+                        <tr>
+                            <th>API Name</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        // Event listeners (debounced search)
+        let searchTimeout;
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                searchQuery = e.target.value;
+                renderAPIList();
+            }, 150);
+        });
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.filter;
+                renderAPIList();
+            });
+        });
+
+        // Initialize immediately (no artificial delays)
+        renderBrowserInfo();
+        testAPIs();
+    </script>
+</body>
+</html>
